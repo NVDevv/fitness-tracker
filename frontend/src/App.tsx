@@ -14,7 +14,6 @@ function App() {
 		Number(localStorage.getItem("workoutId")),
 	);
 
-
 	return (
 		<>
 			<div
@@ -39,7 +38,13 @@ function App() {
 						}}
 					/>
 				) : (
-					<WorkoutPage workoutId={workoutId} />
+					<WorkoutPage
+						workoutId={workoutId}
+						onFinish={() => {
+							setWorkoutId(0);
+							localStorage.removeItem("workoutId");
+						}}
+					/>
 				)}
 			</div>
 		</>

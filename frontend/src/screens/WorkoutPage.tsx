@@ -22,6 +22,7 @@ type Exercise = {
 
 type WorkoutIdPropType = {
 	workoutId: number;
+	onFinish: () => void;
 };
 
 function WorkoutPage(props: WorkoutIdPropType) {
@@ -149,6 +150,7 @@ function WorkoutPage(props: WorkoutIdPropType) {
 					await fetch(`/api/workouts/${props.workoutId}`, {
 						method: "PATCH",
 					});
+					props.onFinish();
 				}}
 			>
 				Finish Workout
