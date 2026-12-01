@@ -63,6 +63,36 @@ app.get("/workouts/:id", async (req, res) => {
 	return res.json(workoutWithSets);
 });
 
+app.patch("/workouts/:id", async (req, res) => {
+	const idFromUrl = req.params.id;
+	const idConverted = Number(idFromUrl);
+
+	const workoutById = await prisma.workout.findUnique({
+		where: {
+			id: idConverted,
+		},
+	});
+
+	if (!workoutById) {
+		return res.status(404).json({ error: "Workout not found" });
+	}
+
+	const finishedWorkout = await prisma.workout.update({
+		where: {
+			id: idConverted,
+		},
+		data: {
+			finished: true,
+		},
+	});
+
+	const finishedWorkoutResponse = {
+		...finishedWorkout,
+		date: finishedWorkout.date.toISOString().split("T")[0],
+	};
+	res.status(200).json(finishedWorkoutResponse);
+});
+
 app.post("/sets", async (req, res) => {
 	const { workoutId, exerciseId, reps, weight } = req.body;
 
