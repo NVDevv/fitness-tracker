@@ -54,20 +54,22 @@ app.post("/workouts", async (req, res) => {
 			date: new Date(),
 		},
 	});
-	const copyOfNewWorkout = {
+	const workoutResponse = {
 		...newWorkout,
-		date: new Date().toISOString().split("T")[0],
+		date: newWorkout.date.toISOString().split("T")[0],
 	};
-	res.status(201).json(copyOfNewWorkout);
+	res.status(201).json(workoutResponse);
 });
 
-app.get("/workouts/:id", (req, res) => {
+app.get("/workouts/:id", async (req, res) => {
 	const idFromUrl = req.params.id;
 	const idConverted = Number(idFromUrl);
 
-	const workoutById: Workout | undefined = workouts.find(
-		(workout) => workout.id === idConverted,
-	);
+	const workoutById = await prisma.workout.findUnique({
+		where: {
+			id: idConverted,
+		},
+	});
 
 	if (!workoutById) {
 		return res.status(404).json({ error: "Workout not found" });
@@ -91,7 +93,11 @@ app.get("/workouts/:id", (req, res) => {
 		};
 	});
 
-	const workoutWithSets = { ...workoutById, sets: usersSets };
+	const workoutWithSets = {
+		...workoutById,
+		sets: usersSets,
+		date: workoutById.date.toISOString().split("T")[0],
+	};
 
 	return res.json(workoutWithSets);
 });
