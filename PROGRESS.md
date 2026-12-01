@@ -4,15 +4,15 @@ Update this at the end of every session. Share it at the start of every new chat
 
 ## Where I am
 
-- Current week: 4 (database). The tables exist and GET /exercises reads from the database. The other 3 routes still use arrays (lost on restart)
-- Last session: 2026-11-28 to 12-01 - Prisma set up: connection in .env, 3 models, first migration, 4 exercises added with SQL, Prisma Client in db.ts, GET /exercises moved to the database. Debugged: a relation written on one line instead of two, res.json used where the data had to be fetched, a missing await, the password typed into db.ts (fixed before commit)
+- Current week: 4 (database) is done, and week 5 was done earlier. All 4 routes use the database and the app works from start to end
+- Last session: 2026-12-01 - Squat added with SQL, then POST /workouts, GET /workouts/:id and POST /sets moved to the database, old arrays removed. Debugged: a field with no value, an id given by hand, new Date() used instead of the saved date, the link shortcut used where the Id column was needed, the exercise looked up in the workout table, a 500 error on POST /sets
 - Next step:
   1. Run `git status` first. If PROGRESS.md is not committed and pushed, do that
-  2. Start the backend (`npm run dev` inside backend/). Add one exercise (Squat) with INSERT in SQL Shell and reload http://localhost:3000/exercises. It should appear (not done yet, only 4 exercises showed at the end of last session)
-  3. Move POST /workouts to the database. The database now gives id and finished. The date column is a real date, but the response must stay "YYYY-MM-DD" text
-  4. Move GET /workouts/:id, then POST /sets, one route at a time. Until all three are moved the app will not work from start to end
-  5. Delete the arrays, counters and old types once nothing uses them. Then delete the old workoutId row in Local storage (that workout is not in the database)
-- Optional small cleanups, can wait: App.tsx and WorkoutPage.tsx both have a type named Workout with different fields. WorkoutIdPropType would be clearer as WorkoutPageProps. No error handling on fetch yet (after a backend restart the saved id gives a blank page, delete the workoutId row in Local storage). Backend - validate reps/weight types in POST /sets (week 7). The popup form could become its own component later (YAGNI for now)
+  2. Start widening the app, step 1 of the widening order in DESIGN.md: Finish workout (story 9). Start both servers (`npm run dev` inside backend/ and inside frontend/)
+  3. Backend: PATCH /workouts/:id (endpoint 7) sets finished to true and answers { id, date, finished }, 404 if the workout does not exist
+  4. Frontend: a Finish workout button on the Workout Page sends the PATCH, then the app forgets the workout id (state and localStorage) and shows the Main Screen
+  5. GET /workouts (endpoint 4): the main button continues an unfinished workout
+- Optional small cleanups, can wait: App.tsx and WorkoutPage.tsx both have a type named Workout with different fields. WorkoutIdPropType would be clearer as WorkoutPageProps. No error handling on fetch yet (if the saved workout id is not in the database the page is blank, delete the workoutId row in Local storage). Backend - validate reps/weight types in POST /sets (week 7). The popup form could become its own component later (YAGNI for now)
 
 ## Day 1 checklist
 
@@ -65,6 +65,11 @@ Update this at the end of every session. Share it at the start of every new chat
 - Week 4: 4 exercises added with SQL INSERT (ids 1 to 4)
 - Week 4: Prisma Client generated, backend/src/db.ts exports prisma
 - Week 4: GET /exercises reads from the database (findMany)
+- Week 4: 5th exercise (Squat) added with SQL, it showed up without any code change
+- Week 4: POST /workouts saves with prisma.workout.create and sends the saved date as YYYY-MM-DD text
+- Week 4: GET /workouts/:id uses findUnique with include (the sets and each set's exercise), 404 when missing
+- Week 4: POST /sets checks the workout and the exercise in the database and saves with prisma.workoutSet.create (written with an outside example and hints)
+- Week 4: old arrays, types and counters removed, the full walk in the app worked
 
 ## Decisions made
 
@@ -106,7 +111,6 @@ Update this at the end of every session. Share it at the start of every new chat
 - The set type in code is named WorkoutSet (Set is a built-in JavaScript type)
 - New workout date is the UTC date from toISOString. Known small limitation (late evening can show tomorrow), fine for version 1
 - POST /sets only checks that the workout and the exercise exist. Checking reps/weight types waits for week 7
-- Counters are named newWorkoutId and newSetsId so they do not clash with names from req.body
 - Testing without the frontend: browser for GET, curl.exe for POST. In cmd.exe wrap the JSON in double quotes and escape the inner ones with a backslash (Thunder Client in VS Code is the no-quoting alternative)
 - Connect the frontend to the backend before adding the database, to get an end-to-end demo early
 - In development the frontend calls /api/... and the Vite proxy passes it to the backend, so no CORS setup is needed for now (the published setup is decided in week 8)
@@ -123,7 +127,7 @@ Update this at the end of every session. Share it at the start of every new chat
 - The Prisma Client is made once in backend/src/db.ts and imported where needed
 - package.json and tsconfig.json stay as they are: Prisma Client works with the current CommonJS setup ("type": "module" is not needed, tested 2026-12-01)
 - Run `npx prisma generate` after every schema change
-- The old exercises array stays until GET /workouts/:id and POST /sets use the database
+- All data lives in the database, the backend keeps no arrays
 - Exercises were added by hand with SQL. A seed script can wait until publishing (week 8)
 
 ## Things I learned (in my own words)
@@ -134,6 +138,8 @@ Update this at the end of every session. Share it at the start of every new chat
 ## Open questions / things that confused me
 
 - Worth a quick recap: a link needs two lines (the number column and the relation field); fetching data (findMany) vs sending it (res.json); a missing await gives {} in the browser
+- Worth a quick recap: which name to use for a link (came up 3 times on 2026-12-01): giving a number (SQL, create) uses the name ending in Id, asking for the whole thing (include) uses the name without Id
+- Suggested points for 2026-12-01 (write them in your words): what create, findUnique and include do; why the database makes the id; why the answer uses the saved date and not new Date(); what a 500 error means and where to read the reason; why npx tsc --noEmit can pass while the code is still wrong
 - Suggested points for 2026-11-28 to 12-01 (write them in your words): what .env and .gitignore are for; what is inside a connection string; what a model, a relation and a migration are; what INSERT and SELECT do; what Prisma Client and the adapter do; why a password must never be typed into code
 
 - Worth a quick recap: which server gets the request first (Vite on 5173, then Express on 3000); state does not change on the line right after calling its setter (came up twice on 2026-11-27); how to write a type and attach it to a value; how a prop travels (label, type, the whole props object, props.label)
