@@ -5,44 +5,6 @@ const app = express();
 
 app.use(express.json());
 
-type Workout = {
-	id: number;
-	date: string;
-	finished: boolean;
-};
-
-type WorkoutSet = {
-	id: number;
-	workoutId: number;
-	exerciseId: number;
-	reps: number;
-	weight: number;
-};
-let newSetsId = 1;
-const workoutSets: WorkoutSet[] = [];
-
-const exercises = [
-	{
-		id: 1,
-		name: "Bench Press",
-	},
-	{
-		id: 2,
-		name: "Incline Press",
-	},
-	{
-		id: 3,
-		name: "Flyes",
-	},
-	{
-		id: 4,
-		name: "Wide Chest Machine",
-	},
-];
-
-const workouts: Workout[] = [];
-let newWorkoutId = 1;
-
 app.get("/exercises", async (req, res) => {
 	const allExercisesDb = await prisma.exercise.findMany();
 	res.json(allExercisesDb);
@@ -101,33 +63,38 @@ app.get("/workouts/:id", async (req, res) => {
 	return res.json(workoutWithSets);
 });
 
-app.post("/sets", (req, res) => {
+app.post("/sets", async (req, res) => {
 	const { workoutId, exerciseId, reps, weight } = req.body;
 
-	const workoutById: Workout | undefined = workouts.find(
-		(workout) => workout.id === workoutId,
-	);
+	const workoutById = await prisma.workout.findUnique({
+		where: {
+			id: workoutId,
+		},
+	});
 
 	if (!workoutById) {
 		return res.status(404).json({ error: "Workout not found" });
 	}
 
-	const exerciseById = exercises.find((exercise) => exercise.id === exerciseId);
+	const exerciseById = await prisma.exercise.findUnique({
+		where: {
+			id: exerciseId,
+		},
+	});
 
 	if (!exerciseById) {
 		return res.status(404).json({ error: "Exercise not found" });
 	}
 
-	const newSet: WorkoutSet = {
-		id: newSetsId,
-		workoutId: workoutById.id,
-		exerciseId: exerciseById.id,
-		reps: reps,
-		weight: weight,
-	};
+	const newSet = await prisma.workoutSet.create({
+		data: {
+			exerciseId: exerciseId,
+			reps: reps,
+			weight: weight,
+			workoutId: workoutId,
+		},
+	});
 
-	newSetsId++;
-	workoutSets.push(newSet);
 	res.status(201).json(newSet);
 });
 
