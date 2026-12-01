@@ -4,15 +4,14 @@ Update this at the end of every session. Share it at the start of every new chat
 
 ## Where I am
 
-- Current week: 4 (database). Week 5 was done first on purpose, and the thinnest version now works end to end. The backend still keeps data in arrays (lost on restart)
-- Last session: 2026-11-27 to 28 - finished the thinnest version (the Workout Page shows the real workout, Add saves sets, a refresh keeps the same workout). Started week 4: PostgreSQL, the fitness database, Prisma packages. Debugged: passing and receiving a prop, a wrong Content-Type header, reloadCount++ handing over the old value, saving the old state value to localStorage
+- Current week: 4 (database). The tables exist and GET /exercises reads from the database. The other 3 routes still use arrays (lost on restart)
+- Last session: 2026-11-28 to 12-01 - Prisma set up: connection in .env, 3 models, first migration, 4 exercises added with SQL, Prisma Client in db.ts, GET /exercises moved to the database. Debugged: a relation written on one line instead of two, res.json used where the data had to be fetched, a missing await, the password typed into db.ts (fixed before commit)
 - Next step:
-  1. Run `git status` first. If backend/package.json, backend/package-lock.json and PROGRESS.md are not committed and pushed, do that before changing anything
-  2. Add .env to backend/.gitignore BEFORE any password is written to a file (there is no .gitignore in the root folder)
-  3. In backend/ run `npx prisma init --datasource-provider postgresql --output ../generated/prisma --no-skills` (it makes prisma/schema.prisma, prisma7.config.ts and .env)
-  4. Put the connection text for the fitness database in .env: postgresql://postgres:PASSWORD@localhost:5432/fitness?schema=public (characters like @ # : / in the password need encoding). The real password never goes in the chat or in Git
-  5. Prisma 7 needs "type": "module" in backend/package.json, and tsconfig.json may need to change with it (not tested yet)
-  6. Describe Workout, Set and Exercise as Prisma models, run the first migration, then replace the arrays one route at a time (the routes should barely change)
+  1. Run `git status` first. If PROGRESS.md is not committed and pushed, do that
+  2. Start the backend (`npm run dev` inside backend/). Add one exercise (Squat) with INSERT in SQL Shell and reload http://localhost:3000/exercises. It should appear (not done yet, only 4 exercises showed at the end of last session)
+  3. Move POST /workouts to the database. The database now gives id and finished. The date column is a real date, but the response must stay "YYYY-MM-DD" text
+  4. Move GET /workouts/:id, then POST /sets, one route at a time. Until all three are moved the app will not work from start to end
+  5. Delete the arrays, counters and old types once nothing uses them. Then delete the old workoutId row in Local storage (that workout is not in the database)
 - Optional small cleanups, can wait: App.tsx and WorkoutPage.tsx both have a type named Workout with different fields. WorkoutIdPropType would be clearer as WorkoutPageProps. No error handling on fetch yet (after a backend restart the saved id gives a blank page, delete the workoutId row in Local storage). Backend - validate reps/weight types in POST /sets (week 7). The popup form could become its own component later (YAGNI for now)
 
 ## Day 1 checklist
@@ -59,7 +58,13 @@ Update this at the end of every session. Share it at the start of every new chat
 - Thinnest version works end to end (the demo in DESIGN.md)
 - Week 4: PostgreSQL 19 installed and running, SQL Shell (psql) connects
 - Week 4: database fitness created with CREATE DATABASE
-- Week 4: Prisma 7.10.1 installed in backend/ (prisma, @prisma/client, @prisma/adapter-pg, pg, dotenv), prisma init not run yet
+- Week 4: Prisma 7.10.1 installed in backend/ (prisma, @prisma/client, @prisma/adapter-pg, pg, dotenv)
+- Week 4: .env added to backend/.gitignore, `prisma init` run, connection string put in backend/.env, connection checked with `npx prisma migrate status`
+- Week 4: models Exercise, Workout and WorkoutSet in backend/prisma/schema.prisma (Exercise and Workout written alone, the relations shown as a full solution on request)
+- Week 4: first migration (init) created the tables, checked in SQL Shell
+- Week 4: 4 exercises added with SQL INSERT (ids 1 to 4)
+- Week 4: Prisma Client generated, backend/src/db.ts exports prisma
+- Week 4: GET /exercises reads from the database (findMany)
 
 ## Decisions made
 
@@ -111,6 +116,15 @@ Update this at the end of every session. Share it at the start of every new chat
 - Until Finish workout exists there is no button back to the Main Screen
 - Prisma version 7, not 8 (8 was only a release candidate in November 2026). Use the version 7 docs: https://www.prisma.io/docs/v7/prisma-orm/add-to-existing-project/postgresql
 - Development uses a local PostgreSQL database named fitness
+- The database password lives only in backend/.env, code reads it as process.env.DATABASE_URL
+- The set model is named WorkoutSet, reps is Int and weight is Float
+- Workout.date is a real date column (DateTime @db.Date). The API keeps sending "YYYY-MM-DD" text
+- Workout has no userId until sign-up exists (week 6)
+- The Prisma Client is made once in backend/src/db.ts and imported where needed
+- package.json and tsconfig.json stay as they are: Prisma Client works with the current CommonJS setup ("type": "module" is not needed, tested 2026-12-01)
+- Run `npx prisma generate` after every schema change
+- The old exercises array stays until GET /workouts/:id and POST /sets use the database
+- Exercises were added by hand with SQL. A seed script can wait until publishing (week 8)
 
 ## Things I learned (in my own words)
 
@@ -118,6 +132,9 @@ Update this at the end of every session. Share it at the start of every new chat
 - Week 2: a component is a function that returns JSX and its name starts with a capital letter. {} in JSX puts a TypeScript value in. .map turns an array into a list of JSX and every item needs a unique key. A type can use another type by name, and Thing[] means an array of Things. useState remembers a value and the setter tells React to redraw. onClick needs a function, so () => ... and not a direct call. Use === and not ==.
 
 ## Open questions / things that confused me
+
+- Worth a quick recap: a link needs two lines (the number column and the relation field); fetching data (findMany) vs sending it (res.json); a missing await gives {} in the browser
+- Suggested points for 2026-11-28 to 12-01 (write them in your words): what .env and .gitignore are for; what is inside a connection string; what a model, a relation and a migration are; what INSERT and SELECT do; what Prisma Client and the adapter do; why a password must never be typed into code
 
 - Worth a quick recap: which server gets the request first (Vite on 5173, then Express on 3000); state does not change on the line right after calling its setter (came up twice on 2026-11-27); how to write a type and attach it to a value; how a prop travels (label, type, the whole props object, props.label)
 - Suggested points for 2026-11-27 (write them in your words): what a prop is; why changing something inside [ ] makes useEffect run again; what method, headers and body do in a POST; why reloadCount++ was a bug; what localStorage is, why it holds only text and why a refresh needs it
