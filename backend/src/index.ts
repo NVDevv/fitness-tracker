@@ -69,25 +69,24 @@ app.get("/workouts/:id", async (req, res) => {
 		where: {
 			id: idConverted,
 		},
+		include: {
+			sets: {
+				include: {
+					exercise: true,
+				},
+			},
+		},
 	});
 
 	if (!workoutById) {
 		return res.status(404).json({ error: "Workout not found" });
 	}
 
-	const correctSets = workoutSets.filter(
-		(correctSet) => correctSet.workoutId === workoutById.id,
-	);
-
-	const usersSets = correctSets.map((workingSet) => {
-		const exercise = exercises.find(
-			(exercise) => exercise.id === workingSet.exerciseId,
-		);
-
+	const usersSets = workoutById.sets.map((workingSet) => {
 		return {
 			id: workingSet.id,
 			exerciseId: workingSet.exerciseId,
-			exerciseName: exercise?.name,
+			exerciseName: workingSet.exercise.name,
 			reps: workingSet.reps,
 			weight: workingSet.weight,
 		};
