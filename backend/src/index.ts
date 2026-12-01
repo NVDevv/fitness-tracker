@@ -48,16 +48,17 @@ app.get("/exercises", async (req, res) => {
 	res.json(allExercisesDb);
 });
 
-app.post("/workouts", (req, res) => {
-	const todaysDate: string = new Date().toISOString().split("T")[0];
-	const newWorkout: Workout = {
-		id: newWorkoutId,
-		date: todaysDate,
-		finished: false,
+app.post("/workouts", async (req, res) => {
+	const newWorkout = await prisma.workout.create({
+		data: {
+			date: new Date(),
+		},
+	});
+	const copyOfNewWorkout = {
+		...newWorkout,
+		date: new Date().toISOString().split("T")[0],
 	};
-	newWorkoutId++;
-	workouts.push(newWorkout);
-	res.status(201).json(newWorkout);
+	res.status(201).json(copyOfNewWorkout);
 });
 
 app.get("/workouts/:id", (req, res) => {
