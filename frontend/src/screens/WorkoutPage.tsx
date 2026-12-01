@@ -143,6 +143,16 @@ function WorkoutPage(props: WorkoutIdPropType) {
 					</button>
 				</>
 			)}
+
+			<button
+				onClick={async () => {
+					await fetch(`/api/workouts/${props.workoutId}`, {
+						method: "PATCH",
+					});
+				}}
+			>
+				Finish Workout
+			</button>
 		</>
 	);
 }
