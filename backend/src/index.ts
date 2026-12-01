@@ -1,4 +1,5 @@
 import express from "express";
+import { prisma } from "./db";
 
 const app = express();
 
@@ -42,8 +43,9 @@ const exercises = [
 const workouts: Workout[] = [];
 let newWorkoutId = 1;
 
-app.get("/exercises", (req, res) => {
-	res.json(exercises);
+app.get("/exercises", async (req, res) => {
+	const allExercisesDb = await prisma.exercise.findMany();
+	res.json(allExercisesDb);
 });
 
 app.post("/workouts", (req, res) => {
