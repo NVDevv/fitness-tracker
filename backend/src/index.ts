@@ -12,7 +12,7 @@ app.get("/exercises", async (req, res) => {
 
 app.get("/workouts", async (req, res) => {
 	const allWorkouts = await prisma.workout.findMany();
-	
+
 	const allWorkoutsResponse = allWorkouts.map((workout) => {
 		return {
 			...workout,
@@ -139,6 +139,35 @@ app.post("/sets", async (req, res) => {
 	});
 
 	res.status(201).json(newSet);
+});
+
+app.patch("/sets/:id", async (req, res) => {
+	const idFromUrl = req.params.id;
+	const idConverted = Number(idFromUrl);
+
+	const workoutSet = await prisma.workoutSet.findUnique({
+		where: {
+			id: idConverted,
+		},
+	});
+
+	if (!workoutSet) {
+		return res.status(404).json({ error: "Set not found" });
+	}
+
+	const { reps, weight } = req.body;
+
+	const updatedSet = await prisma.workoutSet.update({
+		where: {
+			id: idConverted,
+		},
+		data: {
+			reps: reps,
+			weight: weight,
+		},
+	});
+
+	res.status(200).json(updatedSet);
 });
 
 app.listen(3000, () => {
