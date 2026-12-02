@@ -25,7 +25,14 @@ type WorkoutIdPropType = {
 	onFinish: () => void;
 };
 
+type DraftSet = {
+	reps: number;
+	weight: number;
+};
+
 function WorkoutPage(props: WorkoutIdPropType) {
+	const [draftSets, setDraftSets] = useState<DraftSet[]>([]);
+
 	const [currentExercises, setCurrentExercises] = useState<Exercise[]>([]);
 
 	const [chosenExerciseId, setChosenExerciseId] = useState<number>(0);
@@ -113,20 +120,43 @@ function WorkoutPage(props: WorkoutIdPropType) {
 						}}
 					/>
 					<button
+						onClick={() => {
+							setDraftSets([
+								...draftSets,
+								{ reps: Number(repsText), weight: Number(weightText) },
+							]);
+							setRepsText("");
+							setWeightText("");
+						}}
+					>
+						Add Set
+					</button>
+					<ul>
+						{draftSets.map((draftSet, position) => (
+							<li key={position}>
+								{draftSet.reps} reps with {draftSet.weight}kg
+							</li>
+						))}
+					</ul>
+					<button
 						onClick={async () => {
-							await fetch("/api/sets", {
-								method: "POST",
-								headers: { "Content-Type": "application/json" },
-								body: JSON.stringify({
-									workoutId: props.workoutId,
-									exerciseId: chosenExerciseId,
-									reps: Number(repsText),
-									weight: Number(weightText),
-								}),
-							});
+							for (const draftSet of draftSets) {
+								await fetch("/api/sets", {
+									method: "POST",
+									headers: { "Content-Type": "application/json" },
+									body: JSON.stringify({
+										workoutId: props.workoutId,
+										exerciseId: chosenExerciseId,
+										reps: draftSet.reps,
+										weight: draftSet.weight,
+									}),
+								});
+							}
+
 							setReloadCount(reloadCount + 1);
 
 							setIsFormOpen(false);
+							setDraftSets([]);
 							setRepsText("");
 							setWeightText("");
 						}}
@@ -136,6 +166,7 @@ function WorkoutPage(props: WorkoutIdPropType) {
 					<button
 						onClick={() => {
 							setIsFormOpen(false);
+							setDraftSets([]);
 							setRepsText("");
 							setWeightText("");
 						}}
