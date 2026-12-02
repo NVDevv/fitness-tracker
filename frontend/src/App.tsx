@@ -28,6 +28,18 @@ function App() {
 				{!workoutId ? (
 					<MainScreen
 						onStart={async () => {
+							const workoutListResponse = await fetch("/api/workouts");
+							const workoutList: Workout[] = await workoutListResponse.json();
+							const unfinishedWorkout = workoutList.find(
+								(workoutInList) => workoutInList.finished === false,
+							);
+							if (unfinishedWorkout) {
+								setWorkoutId(unfinishedWorkout.id);
+
+								localStorage.setItem("workoutId", String(unfinishedWorkout.id));
+								
+								return;
+							}
 							const response = await fetch("/api/workouts", {
 								method: "POST",
 							});
