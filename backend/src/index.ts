@@ -10,6 +10,19 @@ app.get("/exercises", async (req, res) => {
 	res.json(allExercisesDb);
 });
 
+app.get("/workouts", async (req, res) => {
+	const allWorkouts = await prisma.workout.findMany();
+	
+	const allWorkoutsResponse = allWorkouts.map((workout) => {
+		return {
+			...workout,
+			date: workout.date.toISOString().split("T")[0],
+		};
+	});
+
+	res.json(allWorkoutsResponse);
+});
+
 app.post("/workouts", async (req, res) => {
 	const newWorkout = await prisma.workout.create({
 		data: {
