@@ -31,6 +31,10 @@ type DraftSet = {
 };
 
 function WorkoutPage(props: WorkoutIdPropType) {
+	const [editingSetId, setEditingSetId] = useState<number>(0);
+	const [editingRepsText, setEditingRepsText] = useState<string>("");
+	const [editingWeightText, setEditingWeightText] = useState<string>("");
+
 	const [draftSets, setDraftSets] = useState<DraftSet[]>([]);
 
 	const [currentExercises, setCurrentExercises] = useState<Exercise[]>([]);
@@ -74,12 +78,65 @@ function WorkoutPage(props: WorkoutIdPropType) {
 			<h1>{currentDate}</h1>
 			<ul>
 				{workoutSets.map((workoutSet) => (
-					<li key={workoutSet.id}>
+					<li
+						key={workoutSet.id}
+						onClick={() => {
+							setEditingSetId(workoutSet.id);
+							setEditingRepsText(String(workoutSet.reps));
+							setEditingWeightText(String(workoutSet.weight));
+						}}
+					>
 						{workoutSet.exerciseName} for {workoutSet.reps} with{" "}
 						{workoutSet.weight} kgs.
 					</li>
 				))}
 			</ul>
+
+			{editingSetId !== 0 && (
+				<>
+					<input
+						type="number"
+						placeholder="Editing Reps"
+						value={editingRepsText}
+						onChange={(event) => {
+							setEditingRepsText(event.target.value);
+						}}
+					/>
+					<input
+						type="number"
+						placeholder="Editing Weight"
+						value={editingWeightText}
+						onChange={(event) => {
+							setEditingWeightText(event.target.value);
+						}}
+					/>
+					<button
+						onClick={async () => {
+							await fetch(`/api/sets/${editingSetId}`, {
+								method: "PATCH",
+								headers: { "Content-Type": "application/json" },
+								body: JSON.stringify({
+									reps: Number(editingRepsText),
+									weight: Number(editingWeightText),
+								}),
+							});
+							setReloadCount(reloadCount + 1);
+
+							setEditingSetId(0);
+						}}
+					>
+						Save
+					</button>
+
+					<button
+						onClick={() => {
+							setEditingSetId(0);
+						}}
+					>
+						Cancel
+					</button>
+				</>
+			)}
 
 			<button
 				onClick={() => {
