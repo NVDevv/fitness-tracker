@@ -1,6 +1,9 @@
 import "./App.css";
 import MainScreen from "./screens/MainScreen.tsx";
 import WorkoutPage from "./screens/WorkoutPage.tsx";
+import HistoryPage from "./screens/HistoryPage.tsx";
+import Burger from "./components/Burger.tsx";
+
 import { useState } from "react";
 
 type Workout = {
@@ -9,10 +12,13 @@ type Workout = {
 	finished: boolean;
 };
 
+type Page = "main" | "workout" | "history";
+
 function App() {
 	const [workoutId, setWorkoutId] = useState<number>(
 		Number(localStorage.getItem("workoutId")),
 	);
+	const [page, setPage] = useState<Page>(workoutId ? "workout" : "main");
 
 	return (
 		<>
@@ -25,7 +31,16 @@ function App() {
 					gap: "12px",
 				}}
 			>
-				{!workoutId ? (
+				<Burger
+					onHome={() => {
+						setPage("main");
+					}}
+					onHistory={() => {
+						setPage("history");
+					}}
+				/>
+				{page === "history" && <HistoryPage />}
+				{page === "main" && (
 					<MainScreen
 						onStart={async () => {
 							const workoutListResponse = await fetch("/api/workouts");
@@ -37,7 +52,8 @@ function App() {
 								setWorkoutId(unfinishedWorkout.id);
 
 								localStorage.setItem("workoutId", String(unfinishedWorkout.id));
-								
+								setPage("workout");
+
 								return;
 							}
 							const response = await fetch("/api/workouts", {
@@ -47,14 +63,18 @@ function App() {
 							setWorkoutId(workout.id);
 
 							localStorage.setItem("workoutId", String(workout.id));
+							setPage("workout");
 						}}
 					/>
-				) : (
+				)}
+
+				{page === "workout" && (
 					<WorkoutPage
 						workoutId={workoutId}
 						onFinish={() => {
 							setWorkoutId(0);
 							localStorage.removeItem("workoutId");
+							setPage("main");
 						}}
 					/>
 				)}
