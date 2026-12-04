@@ -11,7 +11,11 @@ app.get("/exercises", async (req, res) => {
 });
 
 app.get("/workouts", async (req, res) => {
-	const allWorkouts = await prisma.workout.findMany();
+	const allWorkouts = await prisma.workout.findMany({
+		orderBy: {
+			date: "desc",
+		},
+	});
 
 	const allWorkoutsResponse = allWorkouts.map((workout) => {
 		return {
@@ -48,6 +52,9 @@ app.get("/workouts/:id", async (req, res) => {
 			sets: {
 				include: {
 					exercise: true,
+				},
+				orderBy: {
+					id: "asc",
 				},
 			},
 		},
